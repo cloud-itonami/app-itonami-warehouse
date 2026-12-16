@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InventoryLot } from './InventoryLot.js';
-import type { PutawayTask } from './PutawayTask.js';
-import type { XrpcMethod } from './XrpcMethod.js';
+import type { PickOrder } from './PickOrder.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +20,35 @@ import type {
 
 export namespace SkuRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'productDescription'
+    | 'hazmatClass'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'skuCode'
+    | 'unitWeightKg'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly inventoryLots: InventoryLot.ObjectSet;
-    readonly invokingMethod: $SingleLinkAccessor<XrpcMethod>;
-    readonly putawayTasks: $SingleLinkAccessor<PutawayTask>;
+    readonly pickOrder: $SingleLinkAccessor<PickOrder>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +82,15 @@ export namespace SkuRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'HazmatClass'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly hazmatClass: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductDescription'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly productDescription: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +100,21 @@ export namespace SkuRecord {
     /**
      *   property status: active
      *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SkuCode'
      */
     readonly skuCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitWeightKg'
+     */
+    readonly unitWeightKg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +157,7 @@ export interface SkuRecord extends $ObjectTypeDefinition {
     strictProps: SkuRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SkuRecord';
-    description: 'A stock-keeping unit registered through the registerSku XRPC method, representing a distinct product identifier in the warehouse inventory system.';
+    description: 'A stock-keeping unit registered in the warehouse catalogue, carrying identity, weight, and validation state.';
     displayName: 'SKU Record';
     icon: {
       type: 'blueprint';
@@ -143,20 +166,27 @@ export interface SkuRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       inventoryLots: $ObjectMetadata.Link<InventoryLot, true>;
-      invokingMethod: $ObjectMetadata.Link<XrpcMethod, false>;
-      putawayTasks: $ObjectMetadata.Link<PutawayTask, false>;
+      pickOrder: $ObjectMetadata.Link<PickOrder, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +220,15 @@ export interface SkuRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'HazmatClass'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hazmatClass: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductDescription'
+       *   display name: 'OntologyVerificationState'
        */
-      productDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +238,21 @@ export interface SkuRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SkuCode'
        */
       skuCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitWeightKg'
+       */
+      unitWeightKg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

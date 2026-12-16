@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SkuRecord } from './SkuRecord.js';
-import type { PickOrder } from './PickOrder.js';
+import type { PutawayTask } from './PutawayTask.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,41 @@ import type {
 
 export namespace InventoryLot {
   export type PropertyKeys =
+    | 'binLocation'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdated'
+    | 'isLocked'
     | 'lotNumber'
+    | 'ontologyVerificationState'
     | 'quantityOnHand'
-    | 'quantityReserved'
-    | 'storageZone'
+    | 'receivedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly pickOrders: $SingleLinkAccessor<PickOrder>;
+    readonly putawayTask: $SingleLinkAccessor<PutawayTask>;
+    readonly putawayTasks: PutawayTask.ObjectSet;
     readonly skuRecord: $SingleLinkAccessor<SkuRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BinLocation'
+     */
+    readonly binLocation: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +86,9 @@ export namespace InventoryLot {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsLocked'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isLocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +98,27 @@ export namespace InventoryLot {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'QuantityOnHand'
      */
     readonly quantityOnHand: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityReserved'
+     *   display name: 'ReceivedAt'
      */
-    readonly quantityReserved: $PropType['integer'] | undefined;
+    readonly receivedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageZone'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storageZone: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +161,7 @@ export interface InventoryLot extends $ObjectTypeDefinition {
     strictProps: InventoryLot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InventoryLot';
-    description: 'A specific lot of inventory tracked by the warehouse system, holding quantity and location data for a given SKU.';
+    description: 'A physical lot of goods held in the warehouse, linked to a SKU and tracking quantity and location.';
     displayName: 'Inventory Lot';
     icon: {
       type: 'blueprint';
@@ -148,19 +170,32 @@ export interface InventoryLot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      pickOrders: $ObjectMetadata.Link<PickOrder, false>;
+      putawayTask: $ObjectMetadata.Link<PutawayTask, false>;
+      putawayTasks: $ObjectMetadata.Link<PutawayTask, true>;
       skuRecord: $ObjectMetadata.Link<SkuRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BinLocation'
+       */
+      binLocation: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +229,9 @@ export interface InventoryLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsLocked'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +241,27 @@ export interface InventoryLot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'QuantityOnHand'
        */
       quantityOnHand: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityReserved'
+       *   display name: 'ReceivedAt'
        */
-      quantityReserved: $PropertyDef<'integer', 'nullable', 'single'>;
+      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageZone'
+       *   display name: 'RepositoryAnchorId'
        */
-      storageZone: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

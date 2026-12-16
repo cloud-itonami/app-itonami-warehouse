@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createPickOrder {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    createdBy: {
+      displayName: 'CreatedBy';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,11 +53,11 @@ export namespace createPickOrder {
       nullable: false;
       type: 'string';
     };
-    isUrgent: {
-      displayName: 'IsUrgent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     orderNumber: {
       displayName: 'OrderNumber';
@@ -53,23 +65,23 @@ export namespace createPickOrder {
       nullable: false;
       type: 'string';
     };
-    priority: {
-      displayName: 'Priority';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestedQuantity: {
+      displayName: 'RequestedQuantity';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    requestedAt: {
-      displayName: 'RequestedAt';
+    shippedAt: {
+      displayName: 'ShippedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,14 @@ export namespace createPickOrder {
   };
 
   /**
-   * Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority.
+   * Creates a new pick order specifying quantities of SKUs to retrieve from inventory.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly createdBy: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +115,15 @@ export namespace createPickOrder {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isUrgent?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly orderNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly priority: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly requestedQuantity: ActionParam.PrimitiveType<'integer'>;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly shippedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace createPickOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority.
+     * Creates a new pick order specifying quantities of SKUs to retrieve from inventory.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createPickOrder.Params,
@@ -132,29 +148,31 @@ export namespace createPickOrder {
 }
 
 /**
- * Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority.
+ * Creates a new pick order specifying quantities of SKUs to retrieve from inventory.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} createdBy
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isUrgent]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} orderNumber
- * @param {ActionParam.PrimitiveType<"integer">} priority
- * @param {ActionParam.PrimitiveType<"timestamp">} [requestedAt]
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} requestedQuantity
+ * @param {ActionParam.PrimitiveType<"timestamp">} [shippedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createPickOrder extends ActionDefinition<createPickOrder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createPickOrder';
-    description: 'Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority.';
+    description: 'Creates a new pick order specifying quantities of SKUs to retrieve from inventory.';
     displayName: 'Create Pick Order';
     modifiedEntities: {
       PickOrder: {

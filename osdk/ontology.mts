@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-warehouse under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objSkuRecord = defineObject({
   apiName: "SkuRecord",
   displayName: "SKU Record",
   pluralDisplayName: "SKU Records",
-  description: "A stock-keeping unit registered through the registerSku XRPC method, representing a distinct product identifier in the warehouse inventory system.",
+  description: "A stock-keeping unit registered in the warehouse catalogue, carrying identity, weight, and validation state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     skuCode: str(),
-    productDescription: str(),
+    unitWeightKg: dbl(),
+    hazmatClass: str(),
     registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,7 +154,7 @@ export const objInventoryLot = defineObject({
   apiName: "InventoryLot",
   displayName: "Inventory Lot",
   pluralDisplayName: "Inventory Lots",
-  description: "A specific lot of inventory tracked by the warehouse system, holding quantity and location data for a given SKU.",
+  description: "A physical lot of goods held in the warehouse, linked to a SKU and tracking quantity and location.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -115,13 +162,16 @@ export const objInventoryLot = defineObject({
     entityId: str(),
     lotNumber: str(),
     quantityOnHand: int(),
-    quantityReserved: int(),
-    storageZone: str(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    binLocation: str(),
+    receivedAt: ts(),
+    isLocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,20 +181,24 @@ export const objPutawayTask = defineObject({
   apiName: "PutawayTask",
   displayName: "Putaway Task",
   pluralDisplayName: "Putaway Tasks",
-  description: "A warehouse task created by the putaway XRPC method, directing placement of received goods into designated storage locations.",
+  description: "A task instructing warehouse staff to move received goods from the dock to a storage bin.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     taskCode: str(),
-    destinationBin: str(),
-    status: str(),
+    sourceDock: str(),
+    targetBin: str(),
+    initiatedAt: ts(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,21 +208,23 @@ export const objPickOrder = defineObject({
   apiName: "PickOrder",
   displayName: "Pick Order",
   pluralDisplayName: "Pick Orders",
-  description: "An order created by the pick XRPC method, specifying items to be retrieved from warehouse storage for fulfillment.",
+  description: "An order to retrieve specific quantities of SKUs from inventory for shipment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     orderNumber: str(),
-    priority: int(),
-    status: str(),
-    requestedAt: ts(),
-    isUrgent: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    requestedQuantity: int(),
+    createdBy: str(),
+    shippedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,21 +234,23 @@ export const objEdgeDispatcher = defineObject({
   apiName: "EdgeDispatcher",
   displayName: "Edge Dispatcher",
   pluralDisplayName: "Edge Dispatchers",
-  description: "A Cloudflare Worker dispatcher entry point that routes XRPC method calls to upstream business logic, such as src/app.ts or src/xrpc-dispatcher.ts.",
+  description: "A Cloudflare Worker edge function that routes XRPC method calls to upstream warehouse services.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     dispatcherName: str(),
-    sourceFile: str(),
-    upstreamHostname: str(),
+    upstreamUrl: str(),
     isDeployed: bool(),
-    lastBuildAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastRebuildAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,27 +260,31 @@ export const objXrpcMethod = defineObject({
   apiName: "XrpcMethod",
   displayName: "XRPC Method",
   pluralDisplayName: "XRPC Methods",
-  description: "An XRPC method exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory.",
+  description: "An XRPC method definition exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    methodName: str(),
-    routePath: str(),
-    isReachable: bool(),
+    methodId: str(),
+    inputSchema: str(),
+    outputSchema: str(),
+    isAvailable: bool(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSkuHasInventoryLot = defineLink({
-  apiName: "skuHasInventoryLot",
+export const linkSkuRecordHasInventoryLot = defineLink({
+  apiName: "skuRecordHasInventoryLot",
   one: {
     object: objSkuRecord,
     metadata: {
@@ -244,19 +306,10 @@ export const linkSkuHasInventoryLot = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPutawayTaskTargetsSku = defineLink({
-  apiName: "putawayTaskTargetsSku",
+export const linkInventoryLotAssignedPutawayTask = defineLink({
+  apiName: "inventoryLotAssignedPutawayTask",
   one: {
-    object: objPutawayTask,
-    metadata: {
-      apiName: "targetedSkus",
-      displayName: "targetedSkus",
-      pluralDisplayName: "targetedSkus",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSkuRecord,
+    object: objInventoryLot,
     metadata: {
       apiName: "putawayTasks",
       displayName: "putawayTasks",
@@ -264,89 +317,144 @@ export const linkPutawayTaskTargetsSku = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objPutawayTask,
+    metadata: {
+      apiName: "inventoryLot",
+      displayName: "inventoryLot",
+      pluralDisplayName: "inventoryLot",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPickOrderDrawsFromLot = defineLink({
-  apiName: "pickOrderDrawsFromLot",
+export const linkPickOrderReferencesSkuRecord = defineLink({
+  apiName: "pickOrderReferencesSkuRecord",
   one: {
     object: objPickOrder,
     metadata: {
-      apiName: "sourceLots",
-      displayName: "sourceLots",
-      pluralDisplayName: "sourceLots",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objInventoryLot,
-    metadata: {
-      apiName: "pickOrders",
-      displayName: "pickOrders",
-      pluralDisplayName: "pickOrders",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkEdgeDispatcherServesMethod = defineLink({
-  apiName: "edgeDispatcherServesMethod",
-  one: {
-    object: objEdgeDispatcher,
-    metadata: {
-      apiName: "servedMethods",
-      displayName: "servedMethods",
-      pluralDisplayName: "servedMethods",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objXrpcMethod,
-    metadata: {
-      apiName: "servingDispatcher",
-      displayName: "servingDispatcher",
-      pluralDisplayName: "servingDispatcher",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkXrpcMethodInvokesSku = defineLink({
-  apiName: "xrpcMethodInvokesSku",
-  one: {
-    object: objXrpcMethod,
-    metadata: {
-      apiName: "invokedSkus",
-      displayName: "invokedSkus",
-      pluralDisplayName: "invokedSkus",
+      apiName: "referencedSkuRecords",
+      displayName: "referencedSkuRecords",
+      pluralDisplayName: "referencedSkuRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSkuRecord,
     metadata: {
-      apiName: "invokingMethod",
-      displayName: "invokingMethod",
-      pluralDisplayName: "invokingMethod",
+      apiName: "pickOrder",
+      displayName: "pickOrder",
+      pluralDisplayName: "pickOrder",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkEdgeDispatcherRoutesXrpcMethod = defineLink({
+  apiName: "edgeDispatcherRoutesXrpcMethod",
+  one: {
+    object: objEdgeDispatcher,
+    metadata: {
+      apiName: "routedXrpcMethods",
+      displayName: "routedXrpcMethods",
+      pluralDisplayName: "routedXrpcMethods",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objXrpcMethod,
+    metadata: {
+      apiName: "edgeDispatcher",
+      displayName: "edgeDispatcher",
+      pluralDisplayName: "edgeDispatcher",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPutawayTaskUpdatesInventoryLot = defineLink({
+  apiName: "putawayTaskUpdatesInventoryLot",
+  one: {
+    object: objPutawayTask,
+    metadata: {
+      apiName: "updatedInventoryLots",
+      displayName: "updatedInventoryLots",
+      pluralDisplayName: "updatedInventoryLots",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInventoryLot,
+    metadata: {
+      apiName: "putawayTask",
+      displayName: "putawayTask",
+      pluralDisplayName: "putawayTask",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiWarehouseOpsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiWarehouseOpsGovernedRecords",
+      displayName: "itonamiWarehouseOpsGovernedRecords",
+      pluralDisplayName: "itonamiWarehouseOpsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSkuRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiWarehouseOpsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiWarehouseOpsDomainItems",
+      displayName: "itonamiWarehouseOpsDomainItems",
+      pluralDisplayName: "itonamiWarehouseOpsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSkuRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterNewSku = defineCreateObjectAction({
   objectType: objSkuRecord,
   apiName: "register-new-sku",
   displayName: "Register New SKU",
-  description: "Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp.",
+  description: "Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     skuCode: reqStr(),
-    productDescription: reqStr(),
-    registeredAt: reqTs(),
+    unitWeightKg: reqDbl(),
+    hazmatClass: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,13 +467,13 @@ export const actionInitiatePutaway = defineCreateObjectAction({
   objectType: objPutawayTask,
   apiName: "initiate-putaway",
   displayName: "Initiate Putaway",
-  description: "Creates a new putaway task linking a received SKU to a destination bin, mirroring the putaway XRPC method. Sets status to pending and records the creation timestamp.",
+  description: "Creates a putaway task to move received goods from the dock to a designated storage bin.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     taskCode: reqStr(),
-    destinationBin: reqStr(),
-    status: reqStr(),
+    sourceDock: reqStr(),
+    targetBin: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,13 +486,13 @@ export const actionCompletePutaway = defineCreateObjectAction({
   objectType: objPutawayTask,
   apiName: "complete-putaway",
   displayName: "Complete Putaway",
-  description: "Marks a putaway task as completed, updates the completedAt timestamp, and increments the quantityOnHand of the associated InventoryLot.",
+  description: "Marks a putaway task as completed and updates the target inventory lot bin location.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     taskCode: reqStr(),
-    destinationBin: reqStr(),
-    status: reqStr(),
+    sourceDock: reqStr(),
+    targetBin: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +505,13 @@ export const actionCreatePickOrder = defineCreateObjectAction({
   objectType: objPickOrder,
   apiName: "create-pick-order",
   displayName: "Create Pick Order",
-  description: "Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority.",
+  description: "Creates a new pick order specifying quantities of SKUs to retrieve from inventory.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     orderNumber: reqStr(),
-    priority: reqInt(),
-    status: reqStr(),
+    requestedQuantity: reqInt(),
+    createdBy: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -416,13 +524,13 @@ export const actionShipPickOrder = defineCreateObjectAction({
   objectType: objPickOrder,
   apiName: "ship-pick-order",
   displayName: "Ship Pick Order",
-  description: "Updates a pick order status to shipped, decrements the quantityOnHand of source InventoryLots, and records the fulfillment timestamp.",
+  description: "Marks a pick order as shipped, recording the shipment timestamp and decrementing inventory.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     orderNumber: reqStr(),
-    priority: reqInt(),
-    status: reqStr(),
+    requestedQuantity: reqInt(),
+    createdBy: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -435,13 +543,13 @@ export const actionRebuildEdgeDispatcher = defineCreateObjectAction({
   objectType: objEdgeDispatcher,
   apiName: "rebuild-edge-dispatcher",
   displayName: "Rebuild Edge Dispatcher",
-  description: "Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable.",
+  description: "Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     dispatcherName: reqStr(),
-    sourceFile: reqStr(),
-    upstreamHostname: reqStr(),
+    upstreamUrl: reqStr(),
+    isDeployed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

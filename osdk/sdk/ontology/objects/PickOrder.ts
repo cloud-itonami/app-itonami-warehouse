@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InventoryLot } from './InventoryLot.js';
+import type { SkuRecord } from './SkuRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,44 @@ import type {
 
 export namespace PickOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'createdBy'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isUrgent'
+    | 'ontologyVerificationState'
     | 'orderNumber'
-    | 'priority'
-    | 'requestedAt'
-    | 'status'
+    | 'repositoryAnchorId'
+    | 'requestedQuantity'
+    | 'shippedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceLots: InventoryLot.ObjectSet;
+    readonly referencedSkuRecords: SkuRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedBy'
+     */
+    readonly createdBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +82,9 @@ export namespace PickOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsUrgent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isUrgent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +94,21 @@ export namespace PickOrder {
     /**
      *   property status: active
      *
-     *   display name: 'Priority'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly priority: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestedAt'
+     *   display name: 'RequestedQuantity'
      */
-    readonly requestedAt: $PropType['timestamp'] | undefined;
+    readonly requestedQuantity: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'ShippedAt'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly shippedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface PickOrder extends $ObjectTypeDefinition {
     strictProps: PickOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PickOrder';
-    description: 'An order created by the pick XRPC method, specifying items to be retrieved from warehouse storage for fulfillment.';
+    description: 'An order to retrieve specific quantities of SKUs from inventory for shipment.';
     displayName: 'Pick Order';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface PickOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceLots: $ObjectMetadata.Link<InventoryLot, true>;
+      referencedSkuRecords: $ObjectMetadata.Link<SkuRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +175,21 @@ export interface PickOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedBy'
+       */
+      createdBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +217,9 @@ export interface PickOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsUrgent'
+       *   display name: 'OntologyVerificationState'
        */
-      isUrgent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +229,21 @@ export interface PickOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Priority'
+       *   display name: 'RepositoryAnchorId'
        */
-      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestedAt'
+       *   display name: 'RequestedQuantity'
        */
-      requestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      requestedQuantity: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'ShippedAt'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      shippedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
