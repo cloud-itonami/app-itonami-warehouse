@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamiwarehouseedge.ontology
+(ontology cloud.itonami.itonamiwarehouseops.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-warehouse")
-  (:iri-base "https://itonami.cloud/ns/itonami-warehouse-edge#")
+  (:iri-base "https://itonami.cloud/ns/itonami-warehouse-ops#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-warehouse-edge/SkuRecord
+  (class :itonami-warehouse-ops/SkuRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/skuCode :itonami-warehouse-edge/productDescription :itonami-warehouse-edge/registeredAt :itonami-warehouse-edge/isActive])
-    (:invariant "A SkuRecord may only be created through the register-new-sku action; direct mutation of registeredAt or isActive outside governed actions is")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/skuCode :itonami-warehouse-ops/unitWeightKg :itonami-warehouse-ops/hazmatClass :itonami-warehouse-ops/registeredAt])
+    (:invariant "A SkuRecord must carry a non-empty validationDigest before its egressPermitted flag can be set to true.")
+    (:meaning "Governs whether a newly registered SKU may proceed to putaway or must remain in VALIDATE_ONLY state."))
 
-  (class :itonami-warehouse-edge/InventoryLot
+  (class :itonami-warehouse-ops/InventoryLot
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/lotNumber :itonami-warehouse-edge/quantityOnHand :itonami-warehouse-edge/quantityReserved :itonami-warehouse-edge/storageZone :itonami-warehouse-edge/lastUpdated])
-    (:invariant "A PutawayTask must transition through pending → in-progress → completed in order; no task may skip states or be completed without passing th")
-    (:meaning "guardian"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/lotNumber :itonami-warehouse-ops/quantityOnHand :itonami-warehouse-ops/binLocation :itonami-warehouse-ops/receivedAt :itonami-warehouse-ops/isLocked])
+    (:invariant "The quantityOnHand of an InventoryLot must never be negative, and any PickOrder referencing a lot must not exceed available quantity.")
+    (:meaning "Ensures that inventory lot quantities remain consistent across putaway and pick operations."))
 
-  (class :itonami-warehouse-edge/PutawayTask
+  (class :itonami-warehouse-ops/PutawayTask
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/taskCode :itonami-warehouse-edge/destinationBin :itonami-warehouse-edge/status :itonami-warehouse-edge/completedAt])
-    (:invariant "The quantityOnHand of an InventoryLot must never be negative, and quantityReserved must never exceed quantityOnHand.")
-    (:meaning "keeper"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/taskCode :itonami-warehouse-ops/sourceDock :itonami-warehouse-ops/targetBin :itonami-warehouse-ops/initiatedAt :itonami-warehouse-ops/completedAt])
+    (:invariant "An EdgeDispatcher with isDeployed set to true must have an upstreamUrl that passes DNS resolution and TLS handshake.")
+    (:meaning "Validates that an EdgeDispatcher's upstream URL resolves to a live endpoint before routing XRPC calls."))
 
-  (class :itonami-warehouse-edge/PickOrder
+  (class :itonami-warehouse-ops/PickOrder
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/orderNumber :itonami-warehouse-edge/priority :itonami-warehouse-edge/status :itonami-warehouse-edge/requestedAt :itonami-warehouse-edge/isUrgent])
-    (:invariant "An EdgeDispatcher with isDeployed=true must have a reachable upstreamHostname; if unreachable, the dispatcher must be flagged for operator r")
-    (:meaning "monitor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/orderNumber :itonami-warehouse-ops/requestedQuantity :itonami-warehouse-ops/createdBy :itonami-warehouse-ops/shippedAt])
+    (:invariant "An XrpcMethod with isAvailable set to true must be routed by at least one EdgeDispatcher whose egressPermitted is true.")
+    (:meaning "Controls whether an XRPC method is exposed to callers based on dispatcher health and egress posture."))
 
-  (class :itonami-warehouse-edge/EdgeDispatcher
+  (class :itonami-warehouse-ops/EdgeDispatcher
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/dispatcherName :itonami-warehouse-edge/sourceFile :itonami-warehouse-edge/upstreamHostname :itonami-warehouse-edge/isDeployed :itonami-warehouse-edge/lastBuildAt])
-    (:invariant "Only the four canonical XRPC methods (registerSku, putaway, pick, getInventory) may exist as XrpcMethod objects; no additional methods may b")
-    (:meaning "guardian"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/dispatcherName :itonami-warehouse-ops/upstreamUrl :itonami-warehouse-ops/isDeployed :itonami-warehouse-ops/lastRebuildAt])
+    (:invariant "A PutawayTask in VALIDATE_AND_EXECUTE mode must have a completedAt timestamp; tasks in VALIDATE_ONLY mode must have a null completedAt.")
+    (:meaning "Enforces the governed execution mode on putaway tasks, distinguishing dry-run validation from live execution."))
 
-  (class :itonami-warehouse-edge/XrpcMethod
+  (class :itonami-warehouse-ops/XrpcMethod
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-warehouse-edge/DomainGovernedArtifact])
-    (:primary-key :itonami-warehouse-edge/entityId)
-    (:required [:itonami-warehouse-edge/entityId :itonami-warehouse-edge/methodName :itonami-warehouse-edge/routePath :itonami-warehouse-edge/isReachable :itonami-warehouse-edge/registeredAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-warehouse-ops/entityId)
+    (:required [:itonami-warehouse-ops/entityId :itonami-warehouse-ops/methodId :itonami-warehouse-ops/inputSchema :itonami-warehouse-ops/outputSchema :itonami-warehouse-ops/isAvailable :itonami-warehouse-ops/registeredAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An XRPC method exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory."))
+    (:meaning "An XRPC method definition exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory."))
 
-  (relation :itonami-warehouse-edge/skuHasInventoryLot
-    (:from :itonami-warehouse-edge/SkuRecord)
-    (:to :itonami-warehouse-edge/InventoryLot)
-    (:foreign-key :itonami-warehouse-edge/entityId))
+  (relation :itonami-warehouse-ops/skuRecordHasInventoryLot
+    (:from :itonami-warehouse-ops/SkuRecord)
+    (:to :itonami-warehouse-ops/InventoryLot)
+    (:foreign-key :itonami-warehouse-ops/entityId))
 
-  (relation :itonami-warehouse-edge/putawayTaskTargetsSku
-    (:from :itonami-warehouse-edge/PutawayTask)
-    (:to :itonami-warehouse-edge/SkuRecord)
-    (:foreign-key :itonami-warehouse-edge/entityId))
+  (relation :itonami-warehouse-ops/inventoryLotAssignedPutawayTask
+    (:from :itonami-warehouse-ops/InventoryLot)
+    (:to :itonami-warehouse-ops/PutawayTask)
+    (:foreign-key :itonami-warehouse-ops/entityId))
 
-  (relation :itonami-warehouse-edge/pickOrderDrawsFromLot
-    (:from :itonami-warehouse-edge/PickOrder)
-    (:to :itonami-warehouse-edge/InventoryLot)
-    (:foreign-key :itonami-warehouse-edge/entityId))
+  (relation :itonami-warehouse-ops/pickOrderReferencesSkuRecord
+    (:from :itonami-warehouse-ops/PickOrder)
+    (:to :itonami-warehouse-ops/SkuRecord)
+    (:foreign-key :itonami-warehouse-ops/entityId))
 
-  (relation :itonami-warehouse-edge/edgeDispatcherServesMethod
-    (:from :itonami-warehouse-edge/EdgeDispatcher)
-    (:to :itonami-warehouse-edge/XrpcMethod)
-    (:foreign-key :itonami-warehouse-edge/entityId))
+  (relation :itonami-warehouse-ops/edgeDispatcherRoutesXrpcMethod
+    (:from :itonami-warehouse-ops/EdgeDispatcher)
+    (:to :itonami-warehouse-ops/XrpcMethod)
+    (:foreign-key :itonami-warehouse-ops/entityId))
 
-  (relation :itonami-warehouse-edge/xrpcMethodInvokesSku
-    (:from :itonami-warehouse-edge/XrpcMethod)
-    (:to :itonami-warehouse-edge/SkuRecord)
-    (:foreign-key :itonami-warehouse-edge/entityId))
+  (relation :itonami-warehouse-ops/putawayTaskUpdatesInventoryLot
+    (:from :itonami-warehouse-ops/PutawayTask)
+    (:to :itonami-warehouse-ops/InventoryLot)
+    (:foreign-key :itonami-warehouse-ops/entityId))
 
-  (action :itonami-warehouse-edge/register-new-sku
-    (:target :itonami-warehouse-edge/SkuRecord)
+  (cross-relation :itonami-warehouse-ops/itonamiWarehouseOpsToRepositoryAnchor
+    (:from :itonami-warehouse-ops/SkuRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-warehouse-ops/repositoryAnchorId))
+
+  (cross-relation :itonami-warehouse-ops/itonamiWarehouseOpsToCanonicalParent
+    (:from :itonami-warehouse-ops/SkuRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-warehouse-ops/canonicalTargetId))
+
+  (action :itonami-warehouse-ops/register-new-sku
+    (:target :itonami-warehouse-ops/SkuRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp."))
+    (:meaning "Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture."))
 
-  (action :itonami-warehouse-edge/initiate-putaway
-    (:target :itonami-warehouse-edge/PutawayTask)
+  (action :itonami-warehouse-ops/initiate-putaway
+    (:target :itonami-warehouse-ops/PutawayTask)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new putaway task linking a received SKU to a destination bin, mirroring the putaway XRPC method. Sets status to pending and records the creation timestamp."))
+    (:meaning "Creates a putaway task to move received goods from the dock to a designated storage bin."))
 
-  (action :itonami-warehouse-edge/complete-putaway
-    (:target :itonami-warehouse-edge/PutawayTask)
+  (action :itonami-warehouse-ops/complete-putaway
+    (:target :itonami-warehouse-ops/PutawayTask)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a putaway task as completed, updates the completedAt timestamp, and increments the quantityOnHand of the associated InventoryLot."))
+    (:meaning "Marks a putaway task as completed and updates the target inventory lot bin location."))
 
-  (action :itonami-warehouse-edge/create-pick-order
-    (:target :itonami-warehouse-edge/PickOrder)
+  (action :itonami-warehouse-ops/create-pick-order
+    (:target :itonami-warehouse-ops/PickOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new pick order specifying items to retrieve from inventory, mirroring the pick XRPC method. Reserves quantities in the referenced InventoryLot and sets priority."))
+    (:meaning "Creates a new pick order specifying quantities of SKUs to retrieve from inventory."))
 
-  (action :itonami-warehouse-edge/ship-pick-order
-    (:target :itonami-warehouse-edge/PickOrder)
+  (action :itonami-warehouse-ops/ship-pick-order
+    (:target :itonami-warehouse-ops/PickOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates a pick order status to shipped, decrements the quantityOnHand of source InventoryLots, and records the fulfillment timestamp."))
+    (:meaning "Marks a pick order as shipped, recording the shipment timestamp and decrementing inventory."))
 
-  (action :itonami-warehouse-edge/rebuild-edge-dispatcher
-    (:target :itonami-warehouse-edge/EdgeDispatcher)
+  (action :itonami-warehouse-ops/rebuild-edge-dispatcher
+    (:target :itonami-warehouse-ops/EdgeDispatcher)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable."))
+    (:meaning "Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity."))
 
 )

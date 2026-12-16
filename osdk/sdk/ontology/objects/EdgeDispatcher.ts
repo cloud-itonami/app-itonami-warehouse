@@ -17,6 +17,7 @@ import type {
 
 export namespace EdgeDispatcher {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'dispatcherName'
     | 'egressPermitted'
@@ -24,17 +25,24 @@ export namespace EdgeDispatcher {
     | 'executionMode'
     | 'governanceStatus'
     | 'isDeployed'
-    | 'lastBuildAt'
-    | 'sourceFile'
+    | 'lastRebuildAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'upstreamHostname'
+    | 'upstreamUrl'
     | 'validationDigest';
 
   export interface Links {
-    readonly servedMethods: XrpcMethod.ObjectSet;
+    readonly routedXrpcMethods: XrpcMethod.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +88,21 @@ export namespace EdgeDispatcher {
     /**
      *   property status: active
      *
-     *   display name: 'LastBuildAt'
+     *   display name: 'LastRebuildAt'
      */
-    readonly lastBuildAt: $PropType['timestamp'] | undefined;
+    readonly lastRebuildAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +112,9 @@ export namespace EdgeDispatcher {
     /**
      *   property status: active
      *
-     *   display name: 'UpstreamHostname'
+     *   display name: 'UpstreamUrl'
      */
-    readonly upstreamHostname: $PropType['string'] | undefined;
+    readonly upstreamUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface EdgeDispatcher extends $ObjectTypeDefinition {
     strictProps: EdgeDispatcher.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeDispatcher';
-    description: 'A Cloudflare Worker dispatcher entry point that routes XRPC method calls to upstream business logic, such as src/app.ts or src/xrpc-dispatcher.ts.';
+    description: 'A Cloudflare Worker edge function that routes XRPC method calls to upstream warehouse services.';
     displayName: 'Edge Dispatcher';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface EdgeDispatcher extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedMethods: $ObjectMetadata.Link<XrpcMethod, true>;
+      routedXrpcMethods: $ObjectMetadata.Link<XrpcMethod, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +223,21 @@ export interface EdgeDispatcher extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastBuildAt'
+       *   display name: 'LastRebuildAt'
        */
-      lastBuildAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRebuildAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +247,9 @@ export interface EdgeDispatcher extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UpstreamHostname'
+       *   display name: 'UpstreamUrl'
        */
-      upstreamHostname: $PropertyDef<'string', 'nullable', 'single'>;
+      upstreamUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

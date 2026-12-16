@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SkuRecord } from './SkuRecord.js';
+import type { InventoryLot } from './InventoryLot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,34 @@ import type {
 
 export namespace PutawayTask {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
-    | 'destinationBin'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'status'
+    | 'initiatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceDock'
+    | 'targetBin'
     | 'taskCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetedSkus: SkuRecord.ObjectSet;
+    readonly inventoryLot: $SingleLinkAccessor<InventoryLot>;
+    readonly updatedInventoryLots: InventoryLot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,12 +57,6 @@ export namespace PutawayTask {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DestinationBin'
-     */
-    readonly destinationBin: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +84,33 @@ export namespace PutawayTask {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'InitiatedAt'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceDock'
+     */
+    readonly sourceDock: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetBin'
+     */
+    readonly targetBin: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +159,7 @@ export interface PutawayTask extends $ObjectTypeDefinition {
     strictProps: PutawayTask.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PutawayTask';
-    description: 'A warehouse task created by the putaway XRPC method, directing placement of received goods into designated storage locations.';
+    description: 'A task instructing warehouse staff to move received goods from the dock to a storage bin.';
     displayName: 'Putaway Task';
     icon: {
       type: 'blueprint';
@@ -139,18 +168,25 @@ export interface PutawayTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetedSkus: $ObjectMetadata.Link<SkuRecord, true>;
+      inventoryLot: $ObjectMetadata.Link<InventoryLot, false>;
+      updatedInventoryLots: $ObjectMetadata.Link<InventoryLot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,12 +199,6 @@ export interface PutawayTask extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DestinationBin'
-       */
-      destinationBin: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +226,33 @@ export interface PutawayTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'InitiatedAt'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceDock'
+       */
+      sourceDock: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetBin'
+       */
+      targetBin: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

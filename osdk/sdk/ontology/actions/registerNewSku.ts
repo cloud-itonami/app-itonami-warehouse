@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerNewSku {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +47,41 @@ export namespace registerNewSku {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    productDescription: {
-      displayName: 'ProductDescription';
+    hazmatClass: {
+      displayName: 'HazmatClass';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     registeredAt: {
       displayName: 'RegisteredAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     skuCode: {
       displayName: 'SkuCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    unitWeightKg: {
+      displayName: 'UnitWeightKg';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace registerNewSku {
   };
 
   /**
-   * Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp.
+   * Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace registerNewSku {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hazmatClass: ActionParam.PrimitiveType<'string'>;
 
-    readonly productDescription: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly skuCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitWeightKg: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerNewSku {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp.
+     * Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerNewSku.Params,
@@ -124,28 +148,31 @@ export namespace registerNewSku {
 }
 
 /**
- * Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp.
+ * Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} productDescription
- * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} hazmatClass
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} skuCode
+ * @param {ActionParam.PrimitiveType<"double">} unitWeightKg
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerNewSku extends ActionDefinition<registerNewSku.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerNewSku';
-    description: 'Creates a new SKU record in the warehouse ontology, mirroring the registerSku XRPC method. Validates that the SKU code is unique and sets the registeredAt timestamp.';
+    description: 'Registers a new stock-keeping unit in the warehouse catalogue, computing the validation digest and setting egress posture.';
     displayName: 'Register New SKU';
     modifiedEntities: {
       SkuRecord: {

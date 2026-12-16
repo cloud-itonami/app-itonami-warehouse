@@ -11,7 +11,16 @@ export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { EdgeDispatcher, InventoryLot, PickOrder, PutawayTask, SkuRecord, XrpcMethod } from './ontology/objects.js';
+export {
+  EdgeDispatcher,
+  RepositoryAnchor,
+  InventoryLot,
+  SekaiShushuDomain,
+  PickOrder,
+  PutawayTask,
+  SkuRecord,
+  XrpcMethod,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';

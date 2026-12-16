@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeDispatcher } from './EdgeDispatcher.js';
-import type { SkuRecord } from './SkuRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,33 @@ import type {
 
 export namespace XrpcMethod {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReachable'
-    | 'methodName'
+    | 'inputSchema'
+    | 'isAvailable'
+    | 'methodId'
+    | 'ontologyVerificationState'
+    | 'outputSchema'
     | 'registeredAt'
-    | 'routePath'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly invokedSkus: SkuRecord.ObjectSet;
-    readonly servingDispatcher: $SingleLinkAccessor<EdgeDispatcher>;
+    readonly edgeDispatcher: $SingleLinkAccessor<EdgeDispatcher>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +77,33 @@ export namespace XrpcMethod {
     /**
      *   property status: active
      *
-     *   display name: 'IsReachable'
+     *   display name: 'InputSchema'
      */
-    readonly isReachable: $PropType['boolean'] | undefined;
+    readonly inputSchema: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodName'
+     *   display name: 'IsAvailable'
      */
-    readonly methodName: $PropType['string'] | undefined;
+    readonly isAvailable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MethodId'
+     */
+    readonly methodId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutputSchema'
+     */
+    readonly outputSchema: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +113,9 @@ export namespace XrpcMethod {
     /**
      *   property status: active
      *
-     *   display name: 'RoutePath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routePath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +158,7 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
     strictProps: XrpcMethod.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcMethod';
-    description: 'An XRPC method exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory.';
+    description: 'An XRPC method definition exposed by the warehouse edge surface, such as registerSku, putaway, pick, or getInventory.';
     displayName: 'XRPC Method';
     icon: {
       type: 'blueprint';
@@ -141,19 +167,24 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      invokedSkus: $ObjectMetadata.Link<SkuRecord, true>;
-      servingDispatcher: $ObjectMetadata.Link<EdgeDispatcher, false>;
+      edgeDispatcher: $ObjectMetadata.Link<EdgeDispatcher, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +218,33 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReachable'
+       *   display name: 'InputSchema'
        */
-      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      inputSchema: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodName'
+       *   display name: 'IsAvailable'
        */
-      methodName: $PropertyDef<'string', 'nullable', 'single'>;
+      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MethodId'
+       */
+      methodId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutputSchema'
+       */
+      outputSchema: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +254,9 @@ export interface XrpcMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoutePath'
+       *   display name: 'RepositoryAnchorId'
        */
-      routePath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

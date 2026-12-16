@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rebuildEdgeDispatcher {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -50,19 +56,25 @@ export namespace rebuildEdgeDispatcher {
     isDeployed: {
       displayName: 'IsDeployed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastBuildAt: {
-      displayName: 'LastBuildAt';
+    lastRebuildAt: {
+      displayName: 'LastRebuildAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sourceFile: {
-      displayName: 'SourceFile';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -71,8 +83,8 @@ export namespace rebuildEdgeDispatcher {
       nullable: true;
       type: 'timestamp';
     };
-    upstreamHostname: {
-      displayName: 'UpstreamHostname';
+    upstreamUrl: {
+      displayName: 'UpstreamUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +98,11 @@ export namespace rebuildEdgeDispatcher {
   };
 
   /**
-   * Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable.
+   * Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly dispatcherName: ActionParam.PrimitiveType<'string'>;
@@ -101,15 +115,17 @@ export namespace rebuildEdgeDispatcher {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastBuildAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastRebuildAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceFile: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly upstreamHostname: ActionParam.PrimitiveType<'string'>;
+    readonly upstreamUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +133,7 @@ export namespace rebuildEdgeDispatcher {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable.
+     * Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rebuildEdgeDispatcher.Params,
@@ -132,29 +148,31 @@ export namespace rebuildEdgeDispatcher {
 }
 
 /**
- * Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable.
+ * Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} dispatcherName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuildAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceFile
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRebuildAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"string">} upstreamHostname
+ * @param {ActionParam.PrimitiveType<"string">} upstreamUrl
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rebuildEdgeDispatcher extends ActionDefinition<rebuildEdgeDispatcher.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rebuildEdgeDispatcher';
-    description: 'Triggers a rebuild of the specified edge dispatcher, updating the lastBuildAt timestamp and verifying that the upstream hostname is reachable.';
+    description: 'Triggers a rebuild of the edge dispatcher, updating the lastRebuildAt timestamp and re-validating upstream connectivity.';
     displayName: 'Rebuild Edge Dispatcher';
     modifiedEntities: {
       EdgeDispatcher: {

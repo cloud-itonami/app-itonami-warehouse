@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-warehouse
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamiwarehouseops.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-warehouse")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 13004)
+    (:md/sha256 "1cc055eefc72a579599fff35681da5306e519c81ab7636bbdd5a2e56645a891d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 10850)
+    (:md/sha256 "23a502d7cf179a2d5d61fc0f736d69dd2cd6b1361d6b453352ba5493223f4c61"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/oracle-cljs-release-20261117.md")
+    (:md/role :doc)
+    (:md/bytes 1457)
+    (:md/sha256 "fa364b8935897a798d67e87835cdb1f34b8d9c09bac125586bba3178704b1176"))
+
+)
